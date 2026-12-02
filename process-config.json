@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "1.0",
+  "processId": "PROC-PR-001",
+  "processName": "Purchase Requisition",
+  "processSubtitle": "Procurement intake guide",
+  "organisation": "Your Organisation",
+  "description": "Find the correct way to request a purchase, from a simple catalogue order to a formal tender.",
+  "purpose": "Answer a few short questions about what you need to buy. The guide shows only the steps that apply to your request and ends with a link to the official process document.",
+  "estimatedMinutes": 3,
+  "configurationStatus": "SAMPLE",
+  "configurationNote": "Sample content for demonstration purposes. Process owners must replace the questions, thresholds, wording and SharePoint links with approved process content before go-live.",
+  "documentNote": "Documents open in Microsoft SharePoint. Your existing access rights apply.",
+  "startNode": "START",
+  "nodes": {
+    "START": {
+      "type": "START",
+      "label": "Process entry point",
+      "nextNode": "Q_CATEGORY"
+    },
+
+    "Q_CATEGORY": {
+      "type": "QUESTION",
+      "title": "What do you need to purchase?",
+      "help": "Choose the option that best matches the main part of your request. If your request mixes several categories, choose the one with the highest value.",
+      "variable": "category",
+      "layout": "cards",
+      "answers": [
+        { "label": "Goods or materials", "value": "goods", "description": "Products, spare parts, equipment, consumables", "icon": "box", "nextNode": "Q_VALUE" },
+        { "label": "Services", "value": "services", "description": "Consulting, engineering, maintenance, contracted labour", "icon": "wrench", "nextNode": "Q_VALUE" },
+        { "label": "Software or IT", "value": "it", "description": "Licences, cloud subscriptions, IT hardware", "icon": "monitor", "nextNode": "Q_VALUE" },
+        { "label": "Travel or expenses", "value": "expenses", "description": "Flights, hotels, events, reimbursements", "icon": "plane", "nextNode": "END_OUT_OF_SCOPE" }
+      ]
+    },
+
+    "Q_VALUE": {
+      "type": "QUESTION",
+      "title": "What is the estimated total value?",
+      "help": "Use the value for the whole contract term, excluding VAT. If you are not sure, use your best estimate. The thresholds decide which approval route applies.",
+      "variable": "value_band",
+      "layout": "list",
+      "infoLink": { "label": "How to estimate contract value", "url": "" },
+      "answers": [
+        { "label": "Up to 5,000 EUR", "value": "low", "description": "Low-value request, simplified approval", "icon": "euro", "nextNode": "D_IT_PATH" },
+        { "label": "5,000 to 50,000 EUR", "value": "mid", "description": "Comparative bids are normally required", "icon": "euro", "nextNode": "D_IT_PATH" },
+        { "label": "50,000 to 500,000 EUR", "value": "high", "description": "A formal tender is normally required", "icon": "euro", "nextNode": "D_IT_PATH" },
+        { "label": "Above 500,000 EUR", "value": "strategic", "description": "Strategic sourcing and board approval", "icon": "star", "nextNode": "D_IT_PATH" }
+      ]
+    },
+
+    "D_IT_PATH": {
+      "type": "DECISION",
+      "label": "Is this an IT purchase?",
+      "branches": [
+        { "when": { "variable": "category", "equals": "it" }, "nextNode": "Q_DATA_SENSITIVITY", "label": "IT purchase" }
+      ],
+      "defaultNode": "D_VALUE_BAND"
+    },
+
+    "Q_DATA_SENSITIVITY": {
+      "type": "QUESTION",
+      "title": "Will the solution store or process personal or confidential data?",
+      "help": "This includes employee or customer data, commercial data, and anything classified as internal or confidential.",
+      "variable": "data_sensitivity",
+      "layout": "cards",
+      "answers": [
+        { "label": "Yes", "value": "yes", "description": "Personal or confidential data is involved", "icon": "shield", "nextNode": "INFO_SECURITY_ASSESSMENT" },
+        { "label": "No", "value": "no", "description": "Only public or non-sensitive data", "icon": "check", "nextNode": "D_VALUE_BAND" },
+        { "label": "I am not sure", "value": "unsure", "description": "Treated as yes until assessed", "icon": "help", "nextNode": "INFO_SECURITY_ASSESSMENT" }
+      ]
+    },
+
+    "INFO_SECURITY_ASSESSMENT": {
+      "type": "INFORMATION",
+      "title": "An IT security and data privacy assessment is required",
+      "body": "Before the requisition can be approved, the solution must be assessed by IT Security and the Data Privacy team. Plan around 10 working days for the assessment.",
+      "points": [
+        "The assessment is mandatory for any solution that handles personal or confidential data.",
+        "Start it in parallel with collecting quotes so it does not delay your request.",
+        "A conditional approval can be issued, but no contract may be signed before the assessment is closed."
+      ],
+      "nextNode": "ACTION_SECURITY_ASSESSMENT"
+    },
+
+    "ACTION_SECURITY_ASSESSMENT": {
+      "type": "ACTION",
+      "title": "Request the security and privacy assessment",
+      "body": "Complete this before you submit the requisition for approval.",
+      "steps": [
+        "Collect the supplier's security documentation and a description of the data being processed.",
+        "Open an assessment request with IT Security and reference your planned requisition.",
+        "Add the assessment reference number to the requisition when you submit it."
+      ],
+      "owner": "IT Security and Data Privacy",
+      "nextNode": "D_VALUE_BAND"
+    },
+
+    "D_VALUE_BAND": {
+      "type": "DECISION",
+      "label": "Route by order value",
+      "branches": [
+        { "when": { "variable": "value_band", "equals": "low" }, "nextNode": "Q_CATALOGUE", "label": "Up to 5,000 EUR" },
+        { "when": { "variable": "value_band", "equals": "strategic" }, "nextNode": "INFO_STRATEGIC_SOURCING", "label": "Above 500,000 EUR" }
+      ],
+      "defaultNode": "Q_FRAMEWORK"
+    },
+
+    "Q_CATALOGUE": {
+      "type": "QUESTION",
+      "title": "Is the item available in the internal catalogue?",
+      "help": "The catalogue contains pre-negotiated items from suppliers that Procurement has already contracted. Catalogue orders need no quotes and are approved automatically within your budget.",
+      "variable": "catalogue",
+      "layout": "cards",
+      "answers": [
+        { "label": "Yes", "value": "yes", "description": "The item is in the catalogue", "icon": "check", "nextNode": "END_CATALOGUE" },
+        { "label": "No", "value": "no", "description": "The item is not in the catalogue", "icon": "x", "nextNode": "Q_SUPPLIER_STATUS" }
+      ]
+    },
+
+    "INFO_STRATEGIC_SOURCING": {
+      "type": "INFORMATION",
+      "title": "This purchase falls under strategic sourcing",
+      "body": "Purchases above 500,000 EUR are managed by the Strategic Sourcing team and require approval by the investment board before any supplier is approached.",
+      "points": [
+        "Do not request quotes or signal any commitment to suppliers at this stage.",
+        "The sourcing strategy is agreed with the business before the market is approached.",
+        "Board approval cycles run monthly, so start early."
+      ],
+      "nextNode": "ACTION_SOURCING_BRIEF"
+    },
+
+    "ACTION_SOURCING_BRIEF": {
+      "type": "ACTION",
+      "title": "Prepare a sourcing brief",
+      "body": "The Strategic Sourcing team needs a brief before the board submission can be prepared.",
+      "steps": [
+        "Describe the scope, the business case and the expected contract term.",
+        "State the budget source and confirm it with your controller.",
+        "Send the brief to your Procurement business partner to schedule the board slot."
+      ],
+      "owner": "Strategic Sourcing",
+      "nextNode": "END_STRATEGIC"
+    },
+
+    "Q_FRAMEWORK": {
+      "type": "QUESTION",
+      "title": "Is there a framework agreement for this scope?",
+      "help": "A framework agreement is a contract that Procurement has already negotiated with a supplier. Ordering against it, known as a call-off, skips the tender process.",
+      "variable": "framework",
+      "layout": "list",
+      "answers": [
+        { "label": "Yes, a framework agreement exists", "value": "exists", "description": "A call-off order can be placed", "icon": "check", "nextNode": "END_CALL_OFF" },
+        { "label": "No, or I do not know", "value": "none", "description": "Procurement will check and advise", "icon": "search", "nextNode": "Q_SUPPLIER_STATUS" },
+        { "label": "Only one supplier can deliver this", "value": "sole", "description": "Sole-source request, needs justification", "icon": "star", "nextNode": "INFO_SOLE_SOURCE" }
+      ]
+    },
+
+    "INFO_SOLE_SOURCE": {
+      "type": "INFORMATION",
+      "title": "A sole-source request needs written justification",
+      "body": "Buying without competition is an exception. It must be justified in writing and approved by Procurement before an order is placed.",
+      "points": [
+        "Technical exclusivity, patent protection or a compatibility requirement are accepted reasons.",
+        "Convenience, an existing relationship or time pressure are not accepted reasons.",
+        "The justification is audited, so keep the supporting evidence."
+      ],
+      "nextNode": "ACTION_SOLE_SOURCE"
+    },
+
+    "ACTION_SOLE_SOURCE": {
+      "type": "ACTION",
+      "title": "Document the sole-source justification",
+      "body": "Prepare this before the requisition goes for approval.",
+      "steps": [
+        "State the technical or legal reason why no other supplier can deliver.",
+        "Attach the supporting evidence, for example a patent reference or a compatibility statement.",
+        "Have the justification countersigned by your Procurement business partner."
+      ],
+      "owner": "Requester and Procurement",
+      "nextNode": "Q_SUPPLIER_STATUS"
+    },
+
+    "Q_SUPPLIER_STATUS": {
+      "type": "QUESTION",
+      "title": "Is the supplier already approved in the supplier master data?",
+      "help": "Only approved suppliers can receive a purchase order. New suppliers must pass compliance and financial checks first.",
+      "variable": "supplier_status",
+      "layout": "cards",
+      "answers": [
+        { "label": "Yes, already approved", "value": "registered", "description": "The supplier is in the master data", "icon": "check", "nextNode": "D_COMPLIANCE" },
+        { "label": "No, a new supplier", "value": "new", "description": "Onboarding is required first", "icon": "users", "nextNode": "INFO_SUPPLIER_ONBOARDING" },
+        { "label": "I am not sure", "value": "unsure", "description": "Show me how to check", "icon": "help", "nextNode": "INFO_HOW_TO_CHECK_SUPPLIER" }
+      ]
+    },
+
+    "INFO_HOW_TO_CHECK_SUPPLIER": {
+      "type": "INFORMATION",
+      "title": "How to check whether a supplier is approved",
+      "body": "You can confirm the supplier status yourself in a few minutes.",
+      "points": [
+        "Search for the supplier by name and country in the supplier master data.",
+        "A supplier with the status active and a valid purchasing organisation can be used.",
+        "A supplier marked blocked or with an expired compliance check counts as a new supplier."
+      ],
+      "continueLabel": "Back to the question",
+      "nextNode": "Q_SUPPLIER_STATUS"
+    },
+
+    "INFO_SUPPLIER_ONBOARDING": {
+      "type": "INFORMATION",
+      "title": "The supplier must be onboarded first",
+      "body": "A new supplier passes a compliance and financial check before any order can be placed. This usually takes 5 to 15 working days depending on the supplier's country and risk profile.",
+      "points": [
+        "The supplier completes a self-disclosure questionnaire.",
+        "Compliance screens the supplier against sanctions and integrity criteria.",
+        "Finance verifies the bank details through a separate channel."
+      ],
+      "nextNode": "ACTION_SUPPLIER_ONBOARDING"
+    },
+
+    "ACTION_SUPPLIER_ONBOARDING": {
+      "type": "ACTION",
+      "title": "Start the supplier onboarding",
+      "body": "Begin onboarding as early as possible. It often takes longer than the rest of the process.",
+      "steps": [
+        "Submit a supplier registration request with the supplier's legal name, address and contact.",
+        "Ask the supplier to complete the self-disclosure questionnaire.",
+        "Wait for the approved status before the purchase order is issued."
+      ],
+      "owner": "Supplier Master Data and Compliance",
+      "nextNode": "D_COMPLIANCE"
+    },
+
+    "D_COMPLIANCE": {
+      "type": "DECISION",
+      "label": "Does on-site work apply?",
+      "branches": [
+        { "when": { "variable": "category", "equals": "services" }, "nextNode": "Q_ONSITE_WORK", "label": "Services" }
+      ],
+      "defaultNode": "Q_EXPORT_CONTROL"
+    },
+
+    "Q_ONSITE_WORK": {
+      "type": "QUESTION",
+      "title": "Will the supplier's staff work on our sites or access our IT systems?",
+      "help": "On-site work and system access trigger health and safety obligations and an access clearance for external personnel.",
+      "variable": "onsite",
+      "layout": "cards",
+      "answers": [
+        { "label": "Yes", "value": "yes", "description": "On our premises or in our systems", "icon": "users", "nextNode": "INFO_HSE_CONTRACTOR" },
+        { "label": "No", "value": "no", "description": "Delivered entirely off-site", "icon": "check", "nextNode": "Q_EXPORT_CONTROL" }
+      ]
+    },
+
+    "INFO_HSE_CONTRACTOR": {
+      "type": "INFORMATION",
+      "title": "Contractor safety requirements apply",
+      "body": "External personnel working on our sites must be registered and briefed before their first working day. The site manager is accountable for this.",
+      "points": [
+        "The supplier provides proof of insurance and qualification records.",
+        "Every person attends a site safety briefing before starting work.",
+        "High-risk activities need a separate work permit issued on site."
+      ],
+      "nextNode": "ACTION_HSE_BRIEFING"
+    },
+
+    "ACTION_HSE_BRIEFING": {
+      "type": "ACTION",
+      "title": "Arrange the contractor briefing and access",
+      "body": "Plan this together with the requisition so the supplier can start on time.",
+      "steps": [
+        "Register the external personnel with the site coordinator.",
+        "Book the safety briefing and collect the qualification records.",
+        "Request the system access clearance if the supplier needs IT accounts."
+      ],
+      "owner": "Site coordinator and requester",
+      "nextNode": "Q_EXPORT_CONTROL"
+    },
+
+    "Q_EXPORT_CONTROL": {
+      "type": "QUESTION",
+      "title": "Could the purchase involve export-controlled items or countries?",
+      "help": "This covers dual-use goods, controlled technical data and software, and any delivery to or from a sanctioned country.",
+      "variable": "export_relevant",
+      "layout": "cards",
+      "infoLink": { "label": "Dual-use goods explained", "url": "" },
+      "answers": [
+        { "label": "Yes", "value": "yes", "description": "Controlled items or countries involved", "icon": "globe", "nextNode": "INFO_EXPORT_CONTROL" },
+        { "label": "No", "value": "no", "description": "Standard goods and services only", "icon": "check", "nextNode": "D_FINAL" },
+        { "label": "I am not sure", "value": "unsure", "description": "Treated as yes until classified", "icon": "help", "nextNode": "INFO_EXPORT_CONTROL" }
+      ]
+    },
+
+    "INFO_EXPORT_CONTROL": {
+      "type": "INFORMATION",
+      "title": "An export control classification is required",
+      "body": "Export control is a legal obligation. The classification must be completed before the order is placed, and in some cases a licence must be granted first.",
+      "points": [
+        "Classification is based on the technical specification, not on the commercial description.",
+        "A licence requirement can add several weeks to the lead time.",
+        "Orders placed without a required licence expose the company and the individuals involved."
+      ],
+      "nextNode": "ACTION_EXPORT_CLASSIFICATION"
+    },
+
+    "ACTION_EXPORT_CLASSIFICATION": {
+      "type": "ACTION",
+      "title": "Obtain the export control classification",
+      "body": "Request this from the Export Control team before the purchase order is issued.",
+      "steps": [
+        "Collect the technical specification and the datasheet from the supplier.",
+        "Submit a classification request stating the destination country and end use.",
+        "Record the classification result on the requisition."
+      ],
+      "owner": "Export Control",
+      "nextNode": "D_FINAL"
+    },
+
+    "D_FINAL": {
+      "type": "DECISION",
+      "label": "Determine the approval route",
+      "branches": [
+        { "when": { "variable": "value_band", "equals": "low" }, "nextNode": "END_STANDARD_REQUISITION", "label": "Up to 5,000 EUR" },
+        { "when": { "variable": "value_band", "equals": "mid" }, "nextNode": "END_THREE_BIDS", "label": "5,000 to 50,000 EUR" },
+        { "when": { "variable": "value_band", "equals": "high" }, "nextNode": "END_TENDER", "label": "50,000 to 500,000 EUR" }
+      ],
+      "defaultNode": "END_STANDARD_REQUISITION"
+    },
+
+    "END_OUT_OF_SCOPE": {
+      "type": "END",
+      "outcomeLabel": "Travel and expenses",
+      "message": "This request is handled by the travel and expense process, not by procurement.",
+      "detail": "Travel, events and employee reimbursements do not go through a purchase requisition. They are claimed through the travel and expense tool.",
+      "nextSteps": [
+        "Get your line manager's approval in advance if the amount exceeds your personal limit.",
+        "Submit the cost in the travel and expense tool after the trip or event.",
+        "Keep the original receipts for the audit trail."
+      ],
+      "documentTitle": "Travel and Expense Policy",
+      "sharePointUrl": "",
+      "contact": "Shared Services, Expenses"
+    },
+
+    "END_CATALOGUE": {
+      "type": "END",
+      "outcomeLabel": "Catalogue order",
+      "message": "Order the item directly from the internal catalogue.",
+      "detail": "This is the fastest route. Prices and terms are pre-negotiated, so no quotes, supplier checks or Procurement involvement are needed.",
+      "nextSteps": [
+        "Add the item to your cart in the catalogue and submit the order.",
+        "Approval is automatic if the order is within your cost centre budget.",
+        "The purchase order is sent to the supplier the same day."
+      ],
+      "documentTitle": "Catalogue Ordering Guide",
+      "sharePointUrl": "",
+      "contact": "Procurement Service Desk"
+    },
+
+    "END_CALL_OFF": {
+      "type": "END",
+      "outcomeLabel": "Framework call-off",
+      "message": "Place a call-off order against the existing framework agreement.",
+      "detail": "The commercial terms are already agreed in the framework agreement, so no tender and no comparative bids are required.",
+      "nextSteps": [
+        "Reference the framework agreement number on the requisition.",
+        "Request a delivery confirmation from the supplier against the agreed price list.",
+        "Your line manager approves the requisition and Procurement issues the call-off order."
+      ],
+      "documentTitle": "Framework Agreement Call-Off Procedure",
+      "sharePointUrl": "",
+      "contact": "Your Procurement business partner"
+    },
+
+    "END_STANDARD_REQUISITION": {
+      "type": "END",
+      "outcomeLabel": "Standard requisition",
+      "message": "Create a standard purchase requisition.",
+      "detail": "At this value a single quote is sufficient. The requisition is approved by your line manager and Procurement issues the purchase order.",
+      "nextSteps": [
+        "Create the requisition with a short scope description and the estimated value.",
+        "Attach one written quote from the supplier.",
+        "Submit it to your line manager for approval."
+      ],
+      "documentTitle": "Purchase Requisition, Low Value",
+      "sharePointUrl": "",
+      "contact": "Procurement Service Desk"
+    },
+
+    "END_THREE_BIDS": {
+      "type": "END",
+      "outcomeLabel": "Comparative bidding",
+      "message": "Collect comparative bids before the requisition is approved.",
+      "detail": "At this value the award must be shown to be competitive. Three written quotes are the standard evidence.",
+      "nextSteps": [
+        "Request written quotes from at least three suppliers using the same scope of work.",
+        "Document the selection reason in the bid comparison form, price is not the only valid criterion.",
+        "Attach the comparison to the requisition for approval."
+      ],
+      "documentTitle": "Comparative Bidding Procedure",
+      "sharePointUrl": "",
+      "contact": "Your Procurement business partner"
+    },
+
+    "END_TENDER": {
+      "type": "END",
+      "outcomeLabel": "Formal tender",
+      "message": "Run a formal tender together with Procurement.",
+      "detail": "Procurement leads the tender and owns the supplier communication. Contact them before you approach any supplier, because early contact can disqualify a bidder.",
+      "nextSteps": [
+        "Contact your Procurement business partner before approaching suppliers.",
+        "Prepare the scope of work and the award criteria together with Procurement.",
+        "Procurement runs the tender, evaluates the bids with you and negotiates the contract."
+      ],
+      "documentTitle": "Formal Tender Procedure",
+      "sharePointUrl": "",
+      "contact": "Your Procurement business partner"
+    },
+
+    "END_STRATEGIC": {
+      "type": "END",
+      "outcomeLabel": "Strategic sourcing",
+      "message": "This purchase requires strategic sourcing and board approval.",
+      "detail": "Purchases above 500,000 EUR are run by the Strategic Sourcing team. The sourcing strategy and the award both go to the investment board.",
+      "nextSteps": [
+        "Submit the sourcing brief to your Procurement business partner.",
+        "Strategic Sourcing agrees the sourcing strategy with you and schedules the board slot.",
+        "After board approval, Strategic Sourcing runs the tender and the negotiation."
+      ],
+      "documentTitle": "Strategic Sourcing Governance",
+      "sharePointUrl": "",
+      "contact": "Strategic Sourcing"
+    }
+  }
+}
